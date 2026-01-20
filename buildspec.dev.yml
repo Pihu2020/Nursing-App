@@ -1,0 +1,41 @@
+version: 0.2
+env:
+  variables:
+    PANDORO_APP_ID: 'PID-2024-NITRO-00015'
+    PANDORO_APP_ENV: 'DEV'
+    NITRO_PIPELINES_MICROSERVICES_PATH: './.nitroci/microservices/microservices.yml'
+    NITRO_PIPELINES_MAJOR_MIN_VERSION: 1.1
+    NITRO_PIPELINES_VARIABLES_TARGET_HELM_CHART_CODE_PATH: '.'
+    NITRO_PIPELINES_VARIABLES_TARGET_HELM_CHART_NAME: 'vrb-nursing-portal-ui'
+    NITRO_PIPELINES_VARIABLES_TARGET_HELM_RELEASE_NAME: 'dev-vrb-nursing-portal-ui'
+    NITRO_PIPELINES_VARIABLES_TARGET_HELM_NAMESPACE: 'dev-demobox'
+    VRB_NURSING_PORTAL_CORE_PROTOCOL: 'HTTPS'
+    VRB_NURSING_PORTAL_CORE_PATH: ''
+  secrets-manager:
+    BUILD_CONFIGURATION_BASE64: 'codebuild/nitro/pipelines/build-configuration:DEV-CONFIG-BASE64'
+    DEPLOY_CONFIGURATION_BASE64: 'codebuild/nitro/pipelines/deploy-dev-configuration:NITRO-CONFIG-BASE64'
+    VRB_NURSING_PORTAL_ALB_DOMAIN: 'dev/pid-2024-nitro-00015/demobox/7vrb-nursing-portal:DOMAIN'
+    VRB_NURSING_PORTAL_ALB_SUBNETS: 'codebuild/nitro/pipelines/deploy-dev-configuration:DEFAULT-ALB-SUBNETS'
+    VRB_NURSING_PORTAL_ALB_CERTIFICATE: 'codebuild/nitro/pipelines/deploy-dev-configuration:SVB-CORPORATE-ALB-CERTIFICATE-ARN'
+  exported-variables:
+    - NITRO_PIPELINES_VARIABLES_TARGET_HELM_CHART_CODE_PATH
+    - NITRO_PIPELINES_VARIABLES_TARGET_HELM_CHART_NAME
+    - NITRO_PIPELINES_VARIABLES_TARGET_HELM_RELEASE_NAME
+    - NITRO_PIPELINES_VARIABLES_TARGET_HELM_NAMESPACE
+    - VRB_NURSING_PORTAL_ALB_DOMAIN
+    - VRB_NURSING_PORTAL_ALB_SUBNETS
+    - VRB_NURSING_PORTAL_ALB_CERTIFICATE
+phases:
+  install:
+    commands:
+      - curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | apt-key add -
+      - apt-get update && apt-get install uuid-runtime
+      - 'curl -H "Cache-Control: no-cache, no-store" -s https://raw.githubusercontent.com/NitroAgility/nitro-pipelines/v3.0/scripts/get-nitro-3.sh | bash /dev/stdin'
+      - 'curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && chmod 700 get_helm.sh && ./get_helm.sh'
+  build:
+    commands:
+      - export NITRO_PIPELINES_GLOBAL_VARIABLES_BASE64=$BUILD_CONFIGURATION_BASE64
+      - ./.nitroci/.binaries/nitro-pipe build vrb-nursing-portal-ui
+      - export NITRO_PIPELINES_GLOBAL_VARIABLES_BASE64=$DEPLOY_CONFIGURATION_BASE64
+      - ./.nitroci/.binaries/nitro-pipe promote vrb-nursing-portal-ui
+      - ./.nitroci/.binaries/nitro-pipe deploy

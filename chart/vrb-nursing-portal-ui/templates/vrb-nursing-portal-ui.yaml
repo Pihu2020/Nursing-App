@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vrb-nursing-portal-ui-{{ .Values.environment }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vrb-nursing-portal-ui-{{ .Values.environment }}
+  template:
+    metadata:
+      labels:
+        app: vrb-nursing-portal-ui-{{ .Values.environment }}
+    spec:
+      containers:
+      - name: vrb-nursing-portal-ui-{{ .Values.environment }}
+        image: '{{ .Values.infrastructure.docker_registry }}/{{ .Values.environment }}-vrb-nursing-portal-ui:{{ .Values.app.tag }}'
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vrb-nursing-portal-ui-{{ .Values.environment }}
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 3000
+  selector:
+    app: vrb-nursing-portal-ui-{{ .Values.environment }}

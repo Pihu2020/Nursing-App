@@ -1,0 +1,9 @@
+environment: local
+infrastructure:
+    docker_registry: localhost
+    alb:
+        domain: localhost
+        certificate:
+        subnets:
+app:
+    tag: latest

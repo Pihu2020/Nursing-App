@@ -1,0 +1,12 @@
+version: '1.0.1'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        API_URL_PROTOCOL: ${API_URL_PROTOCOL}
+        API_URL_DOMAIN: ${API_URL_DOMAIN}
+        API_URL_PATH: ${API_URL_PATH}
+    env_file:
+      - .env.uat

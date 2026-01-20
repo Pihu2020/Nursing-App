@@ -1,0 +1,5 @@
+Steps to deploy Next js on IIS
+1. Install IIS Node and re write URL on IIS reference https://stackoverflow.com/questions/46958685/how-to-setup-iisnode-with-express
+2. Build code using NPM run Build command
+3. Copy .NEXT folder and public, web.config file folder in ISS deployment folder
+4. Start the Project 

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: vrb-nursing-portal-ui
+appVersion: "1.0"
+description: P24 Next - UI
+version: 1.0.0
+type: application

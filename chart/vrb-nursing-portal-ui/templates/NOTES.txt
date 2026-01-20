@@ -1,0 +1,6 @@
+-----------
+Congratulations ! You installed {{ .Chart.Name }} chart sucessfully.
+Release name is {{ .Release.Name }}.
+Environment name is {{ .Values.environment }} 
+AppTag name is {{ .Values.app.tag }} 
+-----------
